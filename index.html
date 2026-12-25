@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inglés desde 0</title>
+<meta name="description" content="Vocabulario, frases y gramática del inglés explicados en español, organizados por uso diario, con audio, ejemplos traducidos y tarjetas de repaso.">
+<meta name="theme-color" content="#17324f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inglés desde 0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
+<link rel="stylesheet" href="css/estilos.css">
+<script>try{var t=localStorage.getItem('ingles_tema');if(t)document.documentElement.dataset.tema=t}catch(e){}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="i-indice"><path d="M4 5.5h16M4 12h16M4 18.5h10"/></g>
+    <g id="i-buscar"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2 20.5 20.5"/></g>
+    <g id="i-repaso"><path d="M7.5 7.5h12v12.5h-12zM4.5 16.5v-12.5h12"/></g>
+    <g id="i-nota"><path d="M4 20l1.2-4.2L16.6 4.4a2.1 2.1 0 0 1 3 3L8.2 18.8z"/></g>
+    <g id="i-ajustes"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></g>
+    <g id="i-audio"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.3a8 8 0 0 1 0 11.4"/></g>
+    <g id="i-parar"><path d="M7 7h10v10H7z"/></g>
+    <g id="i-ojo"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></g>
+    <g id="i-atras"><path d="M14.5 5 8 12l6.5 7"/></g>
+    <g id="i-sigue"><path d="M9.5 5 16 12l-6.5 7"/></g>
+    <g id="i-mas"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3"/></g>
+  </defs>
+</svg>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<nav class="menu" aria-label="Principal">
+  <a class="marca" href="#/">Inglés desde 0</a>
+  <a data-ruta="inicio" href="#/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-indice"/></svg><span>Índice</span></a>
+  <a data-ruta="buscar" href="#/buscar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-buscar"/></svg><span>Buscar</span></a>
+  <a data-ruta="repaso" href="#/repaso"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-repaso"/></svg><span>Repaso</span><b class="globo" id="n-repaso" hidden></b></a>
+  <a data-ruta="notas" href="#/notas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-nota"/></svg><span>Notas</span><b class="globo" id="n-notas" hidden></b></a>
+  <a data-ruta="ajustes" href="#/ajustes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes</span></a>
+</nav>
+<main id="contenido" tabindex="-1"></main>
+<dialog id="dialogo"></dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+<noscript><p class="vacio">Esta página necesita JavaScript para mostrar el contenido.</p></noscript>
+<script src="js/libro.js"></script>
+<script src="datos/indice.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

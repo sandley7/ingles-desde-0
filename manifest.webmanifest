@@ -1,0 +1,15 @@
+{
+  "name": "Inglés desde 0",
+  "short_name": "Inglés desde 0",
+  "description": "Vocabulario, frases y gramática del inglés, organizados por uso diario.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17324f",
+  "theme_color": "#17324f",
+  "icons": [
+    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
