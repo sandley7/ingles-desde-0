@@ -5,6 +5,7 @@ Uso:  python herramientas/convertir.py "ruta/Ingles_desde_0.html"
 Genera datos/indice.js (partes, bloques, capítulos y guía de pronunciación)
 y un archivo datos/<capitulo>.js por cada capítulo. No necesita instalar nada.
 """
+import hashlib
 import json
 import re
 import sys
@@ -160,6 +161,16 @@ def escribir(nombre, llamada, datos):
     (SALIDA / f"{nombre}.js").write_text(f"LIBRO.{llamada}({js});\n", encoding="utf-8", newline="\n")
 
 
+def sellar():
+    """Cambia la versión en sw.js para que los navegadores descarguen los datos nuevos de una vez."""
+    huella = hashlib.sha256()
+    for f in sorted(SALIDA.glob("*.js")):
+        huella.update(f.read_bytes())
+    sw = SALIDA.parent / "sw.js"
+    texto = re.sub(r"const DATOS = '[^']*'", f"const DATOS = '{huella.hexdigest()[:10]}'", sw.read_text(encoding="utf-8"))
+    sw.write_text(texto, encoding="utf-8", newline="\n")
+
+
 def main(ruta):
     a = Arbol()
     html = Path(ruta).read_text(encoding="utf-8")
@@ -213,6 +224,7 @@ def main(ruta):
     for p in partes:
         p["bloques"] = [b for b in p["bloques"] if b["caps"]]
     escribir("indice", "indice", {"total": total, "partes": partes, "pron": pron})
+    sellar()
     print(f"{total} entradas en {sum(len(b['caps']) for p in partes for b in p['bloques'])} capítulos")
 
 

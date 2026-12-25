@@ -36,9 +36,18 @@ const LIBRO = (() => {
     estudio: 'ingles_estudio_v3', pron: 'ingles_pron_v1', lento: 'slow', tema: 'ingles_tema'
   };
   const leer = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch { return def; } };
+  const objetoSuelto = v => !!v && typeof v === 'object' && !Array.isArray(v);
   const lista = v => Array.isArray(v) ? v.filter(x => typeof x === 'string') : [];
-  const objeto = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const objeto = v => objetoSuelto(v) ? v : {};
   const Y = L.yo = {};
+  /* Lo guardado o importado puede venir dañado: se queda solo lo que tiene la forma esperada. */
+  const s = v => typeof v === 'string' ? v : '';
+  const ejemplos = v => (Array.isArray(v) ? v : []).filter(objetoSuelto).map(x => ({ en: s(x.en), tr: s(x.tr) }));
+  const filtrar = (o, f) => Object.fromEntries(Object.entries(objeto(o)).map(([k, v]) => [k, f(v)]).filter(([, v]) => v));
+  L.sanearPalabra = w => objetoSuelto(w) && s(w.t) && Number.isInteger(w.id) && w.id > 0
+    ? { id: w.id, t: w.t, p: s(w.p), e: s(w.e), x: ejemplos(w.x), n: s(w.n) } : null;
+  L.sanearEdicion = d => objetoSuelto(d) && s(d.term)
+    ? { term: d.term, pron: s(d.pron), es: s(d.es), ex: ejemplos(d.ex), note: s(d.note) } : null;
   L.alFallar = () => {};
 
   L.leerTodo = () => {
@@ -48,10 +57,10 @@ const LIBRO = (() => {
     const p = objeto(leer(CLAVES.progreso));
     Y.vistas = new Set(lista(p.seen));
     Y.ultima = typeof p.last === 'string' ? p.last : null;
-    Y.notas = objeto(leer(CLAVES.notas));
-    Y.ediciones = objeto(leer(CLAVES.ediciones));
+    Y.notas = filtrar(leer(CLAVES.notas), v => s(v).trim() && v);
+    Y.ediciones = filtrar(leer(CLAVES.ediciones), L.sanearEdicion);
     const w = leer(CLAVES.palabras);
-    Y.palabras = Array.isArray(w) ? w.filter(x => x && typeof x.t === 'string' && typeof x.id === 'number') : [];
+    Y.palabras = (Array.isArray(w) ? w : []).map(L.sanearPalabra).filter(Boolean);
     Y.pron = leer(CLAVES.pron) !== 0;
     Y.lento = leer(CLAVES.lento) === 1;
   };
@@ -73,19 +82,22 @@ const LIBRO = (() => {
   L.clave = (cap, n) => cap + ':' + n;
   L.partir = k => { const i = k.lastIndexOf(':'); return [k.slice(0, i), +k.slice(i + 1)]; };
 
+  L.pronEnTexto = p => (p || []).map(([w, g]) => (w ? w + ' ' : '') + g).join(' · ');
+  /* Si no se tocó el término o la pronunciación, conservan su audio y su división por palabras. */
   const deEdicion = (base, d) => ({
-    n: base.n, c: base.c, t: d.term || base.t, e: d.es || '',
-    p: d.pron ? [['', d.pron]] : undefined,
-    x: (Array.isArray(d.ex) ? d.ex : []).map(x => [x.en || '', x.tr || '']),
-    o: (d.note || '').replace(/^Nota:\s*/, ''), editada: 1
+    n: base.n, c: base.c, t: d.term, e: d.es,
+    ...(d.term === base.t ? { d: base.d, m: base.m } : {}),
+    p: !d.pron ? undefined : d.pron === L.pronEnTexto(base.p) ? base.p : [['', d.pron]],
+    x: d.ex.map(x => [x.en, x.tr]),
+    o: d.note.replace(/^Nota:\s*/, ''), editada: 1
   });
   const dePalabra = w => ({
-    n: w.id, t: w.t, e: w.e || '', p: w.p ? [['', w.p]] : undefined,
-    x: (w.x || []).map(x => [x.en || '', x.tr || '']), o: w.n || '', propia: 1
+    n: w.id, t: w.t, e: w.e, p: w.p ? [['', w.p]] : undefined,
+    x: w.x.map(x => [x.en, x.tr]), o: w.n, propia: 1
   });
   const vestir = (cap, base) => {
     const d = Y.ediciones[L.clave(cap, base.n)];
-    const e = d && typeof d === 'object' ? deEdicion(base, d) : { ...base };
+    const e = d ? deEdicion(base, d) : { ...base };
     e.k = L.clave(cap, base.n); e.cap = cap;
     if (base.propia) e.propia = 1;
     return e;
@@ -97,10 +109,15 @@ const LIBRO = (() => {
   };
   L.entradas = id => L.grupos(id).flatMap(g => g.e);
   L.entrada = k => { const [cap, n] = L.partir(k); return L.entradas(cap).find(e => e.n === n); };
+  L.existe = k => {
+    if (typeof k !== 'string') return false;
+    const [cap, n] = L.partir(k), c = caps.get(cap);
+    return !!c && Number.isInteger(n) && n > 0 && (c.propio ? Y.palabras.some(w => w.id === n) : n <= c.n);
+  };
   /* Ordena claves según el orden del libro. */
   L.ordenar = ks => {
     const pos = new Map([...caps.keys()].map((id, i) => [id, i]));
-    return ks.filter(k => pos.has(L.partir(k)[0])).sort((a, b) => {
+    return ks.filter(L.existe).sort((a, b) => {
       const [ca, na] = L.partir(a), [cb, nb] = L.partir(b);
       return pos.get(ca) - pos.get(cb) || na - nb;
     });
